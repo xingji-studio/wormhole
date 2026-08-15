@@ -1,0 +1,33 @@
+{
+  "name": "@xingji/wormhole",
+  "version": "1.0.0",
+  "description": "Wormhole（光传助手）— 完全去中心化的 P2P 加密单文件传输助手",
+  "type": "module",
+  "bin": {
+    "wormhole": "bin/wormhole.js"
+  },
+  "main": "src/cli.js",
+  "files": [
+    "bin",
+    "src"
+  ],
+  "scripts": {
+    "test": "node test/protocol.test.js",
+    "start": "node bin/wormhole.js"
+  },
+  "keywords": [
+    "p2p",
+    "file-transfer",
+    "encrypted",
+    "decentralized",
+    "dht",
+    "wormhole"
+  ],
+  "license": "MIT",
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "hyperswarm": "^4.17.0"
+  }
+}
