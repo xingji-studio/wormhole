@@ -173,7 +173,7 @@ export function receiveFile(conn, key, saveDir, onProgress) {
         expectedIndex = 0
         const safeName = sanitizeFilename(m.filename)
         finalPath = path.join(saveDir, safeName)
-        tempPath = `${finalPath}.wormhole.part`
+        tempPath = `${finalPath}.quantum-engtang.part`
         fileStream = fs.createWriteStream(tempPath, { flags: 'wx' })
         fileStream.on('error', fail)
       } catch (e) {

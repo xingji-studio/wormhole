@@ -97,8 +97,8 @@ test('end-to-end transfer is encrypted and byte-identical', async (t) => {
   const secret = crypto.randomBytes(32)
   const { key } = deriveKeys(secret)
 
-  const source = path.join(os.tmpdir(), `wormhole-src-${crypto.randomBytes(4).toString('hex')}.bin`)
-  const destDir = await fs.promises.mkdtemp(path.join(os.tmpdir(), 'wormhole-dest-'))
+  const source = path.join(os.tmpdir(), `quantum-engtang-src-${crypto.randomBytes(4).toString('hex')}.bin`)
+  const destDir = await fs.promises.mkdtemp(path.join(os.tmpdir(), 'quantum-engtang-dest-'))
   const size = 5 * 1024 * 1024 + 12345 // not a multiple of chunk size
   const payload = crypto.randomBytes(size)
   await fs.promises.writeFile(source, payload)
@@ -135,8 +135,8 @@ test('corrupted chunk is detected in real time and transfer aborts', async () =>
   const secret = crypto.randomBytes(32)
   const { key } = deriveKeys(secret)
 
-  const source = path.join(os.tmpdir(), `wormhole-src-${crypto.randomBytes(4).toString('hex')}.bin`)
-  const destDir = await fs.promises.mkdtemp(path.join(os.tmpdir(), 'wormhole-dest-'))
+  const source = path.join(os.tmpdir(), `quantum-engtang-src-${crypto.randomBytes(4).toString('hex')}.bin`)
+  const destDir = await fs.promises.mkdtemp(path.join(os.tmpdir(), 'quantum-engtang-dest-'))
   const payload = crypto.randomBytes(3 * 1024 * 1024)
   await fs.promises.writeFile(source, payload)
 

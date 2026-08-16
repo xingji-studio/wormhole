@@ -6,11 +6,11 @@ import crypto from 'node:crypto'
 export function deriveKeys(secret) {
   const topic = crypto
     .createHash('sha256')
-    .update(Buffer.concat([Buffer.from('wormhole/topic/v1', 'utf8'), secret]))
+    .update(Buffer.concat([Buffer.from('quantum-engtang/topic/v1', 'utf8'), secret]))
     .digest()
   const key = crypto
     .createHash('sha256')
-    .update(Buffer.concat([Buffer.from('wormhole/key/v1', 'utf8'), secret]))
+    .update(Buffer.concat([Buffer.from('quantum-engtang/key/v1', 'utf8'), secret]))
     .digest()
   return { topic, key }
 }
@@ -19,7 +19,7 @@ export function deriveKeys(secret) {
 // only if they hold the same encryption key, so a mismatch proves the two
 // sides used different recognition strings.
 export function keyProof(key) {
-  return crypto.createHmac('sha256', key).update('wormhole/handshake/v1').digest('hex')
+  return crypto.createHmac('sha256', key).update('quantum-engtang/handshake/v1').digest('hex')
 }
 
 // 96-bit nonce for AES-256-GCM: an 8-byte random prefix (sent in metadata)

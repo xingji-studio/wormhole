@@ -14,8 +14,8 @@ import {
 } from './transfer.js'
 
 const EULA_TEXT =
-  '您必须仔细阅读、完全理解并同意遵守《XINGJI工作室“Wormhole（光传助手）”许可协议》，并在下方输入框输入“我已经阅读理解并同意遵守协议，并愿意承担我使用中带来的全部法律责任”'
-const EULA_URL = 'https://docs.xingjisoft.com/licenses/Wormhole_EULA.html'
+  '您必须仔细阅读、完全理解并同意遵守《XINGJI工作室“Quantum Engtang”许可协议》，并在下方输入框输入“我已经阅读理解并同意遵守协议，并愿意承担我使用中带来的全部法律责任”'
+const EULA_URL = 'https://docs.xingjisoft.com/licenses/QuantumEngtang_EULA.html'
 const EULA_CONFIRM =
   '我已经阅读理解并同意遵守协议，并愿意承担我使用中带来的全部法律责任'
 
