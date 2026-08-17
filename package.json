@@ -1,6 +1,6 @@
 {
   "name": "@xingjisoft/quantum-engtang",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Quantum Engtang — 完全去中心化的 P2P 加密单文件传输助手",
   "type": "module",
   "bin": {
