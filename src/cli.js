@@ -118,7 +118,7 @@ async function runReceive(rl) {
     await receiverHandshake(wc, key)
     console.log('握手成功，等待接收文件...')
 
-    const info = await receiveFile(wc, key, dir, makeProgress())
+    const info = await receiveFile(wc, dir, makeProgress())
     process.stderr.write('\n')
     console.log(bold(`\n接收完成：${info.path}`))
     console.log(`文件大小：${info.size} 字节`)
@@ -170,7 +170,7 @@ async function runSend(rl) {
     }
 
     console.log('开始传输...')
-    const info = await sendFile(wc, key, filePath, makeProgress())
+    const info = await sendFile(wc, filePath, makeProgress())
     process.stderr.write('\n')
     console.log(bold(`\n传输完成：${path.basename(filePath)}`))
     console.log(`文件大小：${info.size} 字节`)

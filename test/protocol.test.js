@@ -11,7 +11,7 @@ import {
   generateRecognition,
   parseRecognition,
 } from '../src/base32.js'
-import { deriveKeys, makeNonce, encryptChunk, decryptChunk, keyProof } from '../src/crypto.js'
+import { deriveKeys } from '../src/crypto.js'
 import { createConnection } from '../src/frame.js'
 import { senderHandshake, receiverHandshake, sendFile, receiveFile, T } from '../src/transfer.js'
 
@@ -80,20 +80,7 @@ test('recognition rejects tampered codes', () => {
   assert.throws(() => parseRecognition(tampered), /校验失败|长度不正确/)
 })
 
-test('AES-256-GCM chunk round-trips and detects tampering', () => {
-  const key = crypto.randomBytes(32)
-  const prefix = crypto.randomBytes(8)
-  const plaintext = crypto.randomBytes(1024 * 1024)
-  const nonce = makeNonce(prefix, 7)
-  const { ciphertext, tag } = encryptChunk(key, nonce, plaintext)
-  assert.deepStrictEqual(decryptChunk(key, nonce, ciphertext, tag), plaintext)
-
-  const tampered = Buffer.from(ciphertext)
-  tampered[tampered.length - 1] ^= 0xff
-  assert.throws(() => decryptChunk(key, nonce, tampered, tag))
-})
-
-test('end-to-end transfer is encrypted and byte-identical', async (t) => {
+test('end-to-end transfer is byte-identical', async (t) => {
   const secret = crypto.randomBytes(32)
   const { key } = deriveKeys(secret)
 
@@ -111,11 +98,11 @@ test('end-to-end transfer is encrypted and byte-identical', async (t) => {
   await Promise.all([
     (async () => {
       await senderHandshake(senderConn, key)
-      await sendFile(senderConn, key, source)
+      await sendFile(senderConn, source)
     })(),
     (async () => {
       await receiverHandshake(receiverConn, key)
-      const info = await receiveFile(receiverConn, key, destDir)
+      const info = await receiveFile(receiverConn, destDir)
       receivedPath = info.path
     })(),
   ])
@@ -131,7 +118,7 @@ test('end-to-end transfer is encrypted and byte-identical', async (t) => {
   await fs.promises.unlink(source)
 })
 
-test('corrupted chunk is detected in real time and transfer aborts', async () => {
+test('corrupted chunk is detected by the integrity check and transfer aborts', async () => {
   const secret = crypto.randomBytes(32)
   const { key } = deriveKeys(secret)
 
@@ -142,7 +129,7 @@ test('corrupted chunk is detected in real time and transfer aborts', async () =>
 
   let corrupted = false
   const { a, b } = createPair({
-    // Flip the last ciphertext byte of the first CHUNK frame on the wire.
+    // Flip the last data byte of the first CHUNK frame on the wire.
     corruptAB: (data) => {
       if (!corrupted && data.length > 21 && data[0] === T.CHUNK) {
         corrupted = true
@@ -161,11 +148,11 @@ test('corrupted chunk is detected in real time and transfer aborts', async () =>
     Promise.all([
       (async () => {
         await senderHandshake(senderConn, key)
-        await sendFile(senderConn, key, source)
+        await sendFile(senderConn, source)
       })(),
       (async () => {
         await receiverHandshake(receiverConn, key)
-        await receiveFile(receiverConn, key, destDir)
+        await receiveFile(receiverConn, destDir)
       })(),
     ])
   )

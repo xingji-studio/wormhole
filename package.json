@@ -1,7 +1,7 @@
 {
   "name": "@xingjisoft/quantum-engtang",
-  "version": "1.0.1",
-  "description": "Quantum Engtang — 完全去中心化的 P2P 加密单文件传输助手",
+  "version": "1.0.2",
+  "description": "Quantum Engtang — 完全去中心化的 P2P 单文件传输助手",
   "type": "module",
   "bin": {
     "quantum-engtang": "bin/quantum-engtang.js"
@@ -18,7 +18,6 @@
   "keywords": [
     "p2p",
     "file-transfer",
-    "encrypted",
     "decentralized",
     "dht",
     "quantum-engtang"

@@ -2,18 +2,12 @@ import crypto from 'node:crypto'
 import fs from 'node:fs'
 import path from 'node:path'
 import { pack, packBinary, writeFrame } from './frame.js'
-import {
-  deriveKeys,
-  keyProof,
-  encryptChunk,
-  decryptChunk,
-  makeNonce,
-} from './crypto.js'
+import { deriveKeys, keyProof } from './crypto.js'
 
 export { deriveKeys, keyProof }
 
-export const VERSION = 1
-export const CHUNK_SIZE = 1024 * 1024 // 1 MiB chunks -> realtime per-chunk verification
+export const VERSION = 2
+export const CHUNK_SIZE = 1024 * 1024 // 1 MiB chunks
 const HANDSHAKE_TIMEOUT = 30_000
 const RESULT_TIMEOUT = 60_000
 
@@ -75,10 +69,9 @@ export async function receiverHandshake(conn, key) {
 
 // --- Send ------------------------------------------------------------------
 
-export async function sendFile(conn, key, filePath, onProgress) {
+export async function sendFile(conn, filePath, onProgress) {
   const { size, hash } = await hashFile(filePath)
   const filename = path.basename(filePath)
-  const noncePrefix = crypto.randomBytes(8)
 
   await writeFrame(
     conn.stream,
@@ -87,7 +80,6 @@ export async function sendFile(conn, key, filePath, onProgress) {
       size,
       hash,
       chunkSize: CHUNK_SIZE,
-      noncePrefix: noncePrefix.toString('hex'),
     })
   )
 
@@ -96,12 +88,10 @@ export async function sendFile(conn, key, filePath, onProgress) {
   const readStream = fs.createReadStream(filePath, { highWaterMark: CHUNK_SIZE })
 
   const sendLoop = (async () => {
-    for await (const plaintext of readStream) {
-      const nonce = makeNonce(noncePrefix, index)
-      const { ciphertext, tag } = encryptChunk(key, nonce, plaintext)
-      const body = Buffer.concat([uint32BE(index), tag, ciphertext])
+    for await (const chunk of readStream) {
+      const body = Buffer.concat([uint32BE(index), chunk])
       await writeFrame(conn.stream, packBinary(T.CHUNK, body))
-      sent += plaintext.length
+      sent += chunk.length
       index++
       if (onProgress) onProgress(sent, size)
     }
@@ -132,10 +122,9 @@ export async function sendFile(conn, key, filePath, onProgress) {
 
 // --- Receive ---------------------------------------------------------------
 
-export function receiveFile(conn, key, saveDir, onProgress) {
+export function receiveFile(conn, saveDir, onProgress) {
   return new Promise((resolve, reject) => {
     let meta = null
-    let noncePrefix = null
     let hash = null
     let received = 0
     let expectedIndex = 0
@@ -167,7 +156,6 @@ export function receiveFile(conn, key, saveDir, onProgress) {
       try {
         const m = parseJson(body)
         meta = m
-        noncePrefix = Buffer.from(m.noncePrefix, 'hex')
         hash = crypto.createHash('sha256')
         received = 0
         expectedIndex = 0
@@ -188,16 +176,11 @@ export function receiveFile(conn, key, saveDir, onProgress) {
         if (index !== expectedIndex) {
           throw new Error(`数据块序号不匹配（期望 ${expectedIndex}，收到 ${index}）`)
         }
-        const tag = body.subarray(4, 20)
-        const ciphertext = body.subarray(20)
-        const nonce = makeNonce(noncePrefix, index)
-        // Authenticates the chunk in real time: a single corrupted/tampered
-        // chunk throws immediately instead of after the whole transfer.
-        const plaintext = decryptChunk(key, nonce, ciphertext, tag)
-        hash.update(plaintext)
-        received += plaintext.length
+        const chunk = body.subarray(4)
+        hash.update(chunk)
+        received += chunk.length
         expectedIndex++
-        if (!fileStream.write(plaintext)) {
+        if (!fileStream.write(chunk)) {
           conn.stream.pause()
           fileStream.once('drain', () => conn.stream.resume())
         }
